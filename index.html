@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Church Attendance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <main class="auth-screen" id="authScreen">
+    <section class="login-card">
+      <div class="brand-mark">✦</div>
+      <p class="eyebrow">CHURCH ADMINISTRATION</p>
+      <h1>Attendance<br><em>Tracker</em></h1>
+      <p class="muted">Sign in with your authorized administrator account.</p>
+
+      <form id="loginForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" required autocomplete="username"
+          placeholder="admin@yourchurch.org">
+
+        <label for="password">Password</label>
+        <input id="password" type="password" required autocomplete="current-password"
+          placeholder="Your password">
+
+        <button class="btn btn-primary full" type="submit">Sign in</button>
+        <p class="status" id="loginStatus" role="status"></p>
+      </form>
+
+      <small class="login-foot">
+        Accounts are created by your Firebase project administrator.
+      </small>
+    </section>
+  </main>
+
+  <!-- MAIN APPLICATION -->
+  <div class="app-shell" id="appShell" hidden>
+
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark small">✦</span>
+        <span><b>CHURCH</b><small>ATTENDANCE TRACKER</small></span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+
+      <a class="side-link active" href="#dashboard">▦ <span>Dashboard</span></a>
+      <a class="side-link" href="#record">＋ <span>Record attendance</span></a>
+      <a class="side-link" href="#records">▤ <span>Attendance records</span></a>
+
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span>●</span> Private admin workspace</div>
+        <button class="btn btn-ghost full" id="logoutBtn">↪ Sign out</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+
+        <div>
+          <p class="eyebrow">CHURCH MANAGEMENT</p>
+          <h2>Attendance overview</h2>
+        </div>
+
+        <div class="user-chip">
+          <span class="avatar">A</span>
+          <span id="userEmail">Administrator</span>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR MINISTRY AT A GLANCE</p>
+              <h1>Welcome back.</h1>
+              <p class="muted">A clear view of your church attendance activity.</p>
+            </div>
+            <a class="btn btn-primary" href="#record">＋ Record attendance</a>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-icon navy">▣</span>
+              <p>Total records</p>
+              <strong id="totalCount">—</strong>
+              <small>All saved attendance entries</small>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-icon gold">✓</span>
+              <p>Present</p>
+              <strong id="presentCount">—</strong>
+              <small>Marked present</small>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-icon pale">–</span>
+              <p>Absent</p>
+              <strong id="absentCount">—</strong>
+              <small>Marked absent</small>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-icon blue">◷</span>
+              <p>Latest service</p>
+              <strong class="latest-stat" id="latestService">—</strong>
+              <small id="latestDate">No records yet</small>
+            </article>
+          </div>
+
+          <div class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">RECENT ACTIVITY</p>
+                <h3>Latest attendance records</h3>
+              </div>
+              <a href="#records" class="small-link">View all →</a>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentRows">
+                  <tr><td colspan="4" class="empty">No attendance records yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- RECORD ATTENDANCE -->
+        <section id="record" class="section">
+          <div class="page-heading">
+            <p class="eyebrow">ATTENDANCE ENTRY</p>
+            <h2>Record attendance</h2>
+            <p class="muted">Add one record for each member and service.</p>
+          </div>
+
+          <div class="panel form-panel">
+            <form id="attendanceForm" class="record-form">
+
+              <div class="field">
+                <label for="memberName">Member name</label>
+                <input id="memberName" required maxlength="100"
+                  placeholder="Enter member's full name">
+              </div>
+
+              <div class="field">
+                <label for="serviceName">Service / activity</label>
+                <select id="serviceName">
+                  <option>Sunday Worship</option>
+                  <option>Bible Study</option>
+                  <option>Prayer Meeting</option>
+                  <option>Youth Fellowship</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div class="field" id="otherServiceField" hidden>
+                <label for="otherService">Activity name</label>
+                <input id="otherService" maxlength="100" placeholder="Enter activity name">
+              </div>
+
+              <div class="field">
+                <label for="attendanceDate">Date</label>
+                <input id="attendanceDate" type="date" required>
+              </div>
+
+              <div class="field">
+                <label for="attendanceStatus">Attendance status</label>
+                <select id="attendanceStatus">
+                  <option value="Present">Present</option>
+                  <option value="Absent">Absent</option>
+                </select>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="saveBtn">
+                  Save attendance
+                </button>
+                <button class="btn btn-outline" type="reset">Clear form</button>
+              </div>
+
+              <p class="status" id="saveStatus" role="status"></p>
+            </form>
+          </div>
+        </section>
+
+        <!-- ATTENDANCE RECORDS -->
+        <section id="records" class="section">
+          <div class="page-heading">
+            <p class="eyebrow">RECORD MANAGEMENT</p>
+            <h2>Attendance records</h2>
+            <p class="muted">Search, filter, and export your attendance history.</p>
+          </div>
+
+          <div class="panel">
+            <div class="filters">
+              <input id="searchInput" type="search" placeholder="Search member or service…">
+              <input id="filterDate" type="date" aria-label="Filter by date">
+
+              <select id="filterStatus" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option>Present</option>
+                <option>Absent</option>
+              </select>
+
+              <button class="btn btn-outline" id="clearFilters">Clear</button>
+              <button class="btn btn-gold" id="exportBtn">↓ Export CSV</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Service</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="allRows">
+                  <tr><td colspan="5" class="empty">Loading records…</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="table-foot" id="recordCount"></p>
+          </div>
+        </section>
+
+      </div>
+
+      <footer>
+        Church Attendance Tracker <span>·</span> Keep records accurate and private.
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

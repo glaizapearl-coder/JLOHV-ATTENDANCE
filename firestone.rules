@@ -1,0 +1,39 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.uid == "KfLHnogstDcQopVKYVrnSwWQedE2";
+    }
+
+    // Attendance records are private.
+    match /attendance/{recordId} {
+
+      allow read, delete: if isAdmin();
+
+      allow create: if isAdmin() &&
+        request.resource.data.keys().hasOnly([
+          'memberName',
+          'service',
+          'date',
+          'status',
+          'createdAt',
+          'createdBy'
+        ]) &&
+        request.resource.data.memberName is string &&
+        request.resource.data.memberName.size() > 0 &&
+        request.resource.data.memberName.size() <= 100 &&
+        request.resource.data.service is string &&
+        request.resource.data.service.size() > 0 &&
+        request.resource.data.service.size() <= 100 &&
+        request.resource.data.date is string &&
+        request.resource.data.status in ['Present', 'Absent'] &&
+        request.resource.data.createdBy == request.auth.uid;
+
+      allow update: if isAdmin();
+    }
+  }
+}
